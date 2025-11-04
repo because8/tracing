@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:latest
+    container_name: payment-mysql-1
+    environment:
+      MYSQL_DATABASE: mydatabase
+      MYSQL_USER: myuser
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: verysecret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: payment-zipkin-1
+    ports:
+      - "9411:9411"
+
+  payment:
+    build: .
+    image: payment:0.0.1
+    container_name: payment-payment-1
+    user: root
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      LOGGING_PATH: /app/logs
+      TZ: Asia/Tokyo
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mydatabase
+      SPRING_DATASOURCE_USERNAME: myuser
+      SPRING_DATASOURCE_PASSWORD: secret
+    volumes:
+      - /mnt/d/learning/payment/docker-logs:/app/logs
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_started
+      zipkin:
+        condition: service_started
+
+volumes:
+  mysql_data:

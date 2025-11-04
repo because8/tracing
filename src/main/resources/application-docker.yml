@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: payment
+  r2dbc:
+    url: r2dbc:mysql://mysql:3306/mydatabase
+    username: myuser
+    password: secret
+    pool:
+      enabled: true
+      max-size: 10
+  datasource:
+    url: jdbc:mysql://mysql:3306/mydatabase
+    username: myuser
+    password: secret
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  liquibase:
+    url: jdbc:mysql://mysql:3306/mydatabase
+    user: myuser
+    password: secret
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+  devtools:
+    restart:
+      enabled: false
+
+management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://zipkin:9411/api/v2/spans
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  #  config: classpath:log4j2-spring.xml
+  level:
+    liquibase: info
+    io.micrometer.tracing: debug
+#    org.springframework.boot.actuate.autoconfigure.tracing: debug
+    sql: info
+    org:
+      springframework:
+        boot:
+          autoconfigure: debug
+          actuate:
+            autoconfigure:
+              tracing: debug

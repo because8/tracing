@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: payment
+  r2dbc:
+    url: r2dbc:mysql://localhost:3306/mydatabase
+    username: myuser
+    password: secret
+    pool:
+      enabled: true
+      max-size: 10
+  datasource:
+    url: jdbc:mysql://localhost:3306/mydatabase
+    username: myuser
+    password: secret
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+  devtools:
+    restart:
+      enabled: false
+
+management:
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+logging:
+  config: classpath:log4j2-spring.xml
+  level:
+    sql: info
+    org:
+      springframework:
+        boot:
+          actuate:
+            autoconfigure:
+              tracing: DEBUG
